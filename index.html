@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tjust IF – Guldskon</title>
+  <style>
+    :root {
+      --bg-dark: #1f0609;
+      --bg-mid: #4a0e14;
+      --tjust-red: #a92831;
+      --gold: #f5c542;
+      --gold-light: #ffe484;
+      --gold-dark: #b8840f;
+      --silver: #d4dce6;
+      --silver-light: #f0f4f8;
+      --bronze: #cd8549;
+      --bronze-light: #ebb07e;
+      --glass-bg: rgba(20, 6, 8, 0.52);
+      --glass-border: rgba(255, 228, 132, 0.18);
+      --text-main: #fff9f2;
+      --text-muted: rgba(255, 240, 225, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-main);
+      background: radial-gradient(circle at 50% 42%, #7d1a22 0%, #3d0b10 52%, #190406 100%);
+    }
+
+    /* Animated Background Layer */
+    .bg-stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #particles {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.75;
+    }
+
+    .glow-orb {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: min(72vw, 720px);
+      height: min(72vw, 720px);
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 197, 66, 0.22) 0%, rgba(169, 40, 49, 0.14) 40%, transparent 72%);
+      filter: blur(42px);
+      animation: pulseGlow 7s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.85; }
+      50% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+    }
+
+    .hero-emblems {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(24px, 7vw, 110px);
+      padding: 2rem;
+      transition: gap 0.5s ease, padding 0.5s ease;
+    }
+
+    .float-logo {
+      width: clamp(190px, 24vw, 310px);
+      height: auto;
+      filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.55));
+      animation: floatUpDown 6.5s ease-in-out infinite;
+      will-change: transform;
+      transition: width 0.5s ease, filter 0.45s ease;
+    }
+
+    .float-boot {
+      width: clamp(220px, 30vw, 410px);
+      height: auto;
+      filter: drop-shadow(0 26px 46px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 28px rgba(245, 197, 66, 0.28));
+      animation: floatCounter 6.5s ease-in-out infinite;
+      will-change: transform;
+      transition: width 0.5s ease, filter 0.45s ease;
+    }
+
+    /* Desktop monitor layout: logo on the left, boot on the right of the name cards */
+    @media (min-width: 1100px) {
+      body:not(.bg-only) .hero-emblems {
+        justify-content: space-between;
+        padding: 2rem clamp(18px, 2.8vw, 56px);
+      }
+
+      body:not(.bg-only) .float-logo {
+        width: clamp(135px, 13.5vw, 250px);
+      }
+
+      body:not(.bg-only) .float-boot {
+        width: clamp(160px, 16vw, 300px);
+      }
+    }
+
+    @keyframes floatUpDown {
+      0%, 100% { transform: translateY(-16px) rotate(-1.5deg); }
+      50% { transform: translateY(18px) rotate(1.5deg); }
+    }
+
+    @keyframes floatCounter {
+      0%, 100% { transform: translateY(18px) rotate(3deg); }
+      50% { transform: translateY(-18px) rotate(-3deg); }
+    }
+
+    /* Controls Top Right */
+    .controls {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 30;
+      display: flex;
+      gap: 10px;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 228, 132, 0.35);
+      background: rgba(24, 6, 9, 0.62);
+      color: var(--text-main);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(169, 40, 49, 0.65);
+      border-color: var(--gold-light);
+      transform: translateY(-1px);
+    }
+
+    /* Foreground UI */
+    .foreground {
+      position: relative;
+      z-index: 10;
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 68px 24px 28px;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    body.bg-only .foreground {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.98);
+    }
+
+    body.bg-only .float-logo,
+    body.bg-only .float-boot {
+      filter: drop-shadow(0 30px 55px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 36px rgba(245, 197, 66, 0.35));
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+      max-width: 720px;
+    }
+
+    .header .kicker {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+    }
+
+    .header h1 {
+      font-size: clamp(2rem, 4.4vw, 3.1rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff5d1 0%, #f5c542 50%, #d4961a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.45));
+      line-height: 1.1;
+    }
+
+    .header p {
+      margin-top: 8px;
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Three Glassmorphism Cards */
+    .tiers-grid {
+      width: 100%;
+      max-width: 1080px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    @media (min-width: 1100px) {
+      .tiers-grid {
+        max-width: clamp(680px, 59vw, 980px);
+        gap: clamp(14px, 1.5vw, 22px);
+      }
+    }
+
+    .tier-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 20px;
+      padding: 20px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      height: clamp(320px, 52vh, 450px);
+      overflow: hidden;
+    }
+
+    .tier-card.gold {
+      border-color: rgba(245, 197, 66, 0.48);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.48), 0 0 28px rgba(245, 197, 66, 0.14), inset 0 1px 0 rgba(255, 232, 148, 0.3);
+    }
+
+    .tier-card.silver {
+      border-color: rgba(212, 220, 230, 0.42);
+    }
+
+    .tier-card.bronze {
+      border-color: rgba(205, 133, 73, 0.44);
+    }
+
+    .tier-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .tier-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .gold .tier-title { color: var(--gold-light); }
+    .silver .tier-title { color: var(--silver-light); }
+    .bronze .tier-title { color: var(--bronze-light); }
+
+    .tier-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+    }
+
+    .gold .tier-badge { background: rgba(245, 197, 66, 0.2); color: var(--gold-light); }
+    .silver .tier-badge { background: rgba(212, 220, 230, 0.18); color: var(--silver-light); }
+    .bronze .tier-badge { background: rgba(205, 133, 73, 0.22); color: var(--bronze-light); }
+
+    /* Seamless Scrolling Window */
+    .marquee-window {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    }
+
+    .marquee-track {
+      display: flex;
+      flex-direction: column;
+      will-change: transform;
+      animation-name: scrollUp;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+
+    .gold .marquee-track { animation-duration: 28s; }
+    .silver .marquee-track { animation-duration: 23s; }
+    .bronze .marquee-track { animation-duration: 19s; }
+
+    .tier-card:hover .marquee-track,
+    body.paused .marquee-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes scrollUp {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-50%); }
+    }
+
+    .name-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 8px;
+    }
+
+    .name-list li {
+      text-align: center;
+      font-size: 1.02rem;
+      font-weight: 500;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      letter-spacing: 0.01em;
+    }
+
+    .gold .name-list li { background: rgba(245, 197, 66, 0.08); }
+    .silver .name-list li { background: rgba(212, 220, 230, 0.06); }
+    .bronze .name-list li { background: rgba(205, 133, 73, 0.07); }
+
+    .hint {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: rgba(255, 240, 225, 0.58);
+      text-align: center;
+    }
+
+    @media (max-width: 820px) {
+      html, body {
+        overflow-y: auto;
+      }
+      .foreground {
+        height: auto;
+        min-height: 100%;
+        justify-content: flex-start;
+        padding-top: 72px;
+      }
+      .tiers-grid {
+        grid-template-columns: 1fr;
+        max-width: 440px;
+      }
+      .tier-card {
+        height: 290px;
+      }
+      .hero-emblems {
+        flex-direction: column;
+        gap: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Background -->
+  <div class="bg-stage" aria-hidden="true">
+    <div class="glow-orb"></div>
+    <canvas id="particles"></canvas>
+
+    <div class="hero-emblems">
+      <!-- Tjust IF Shield SVG (Justerad så all text får plats tydligt) -->
+      <svg class="float-logo" viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="shieldRed" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#c4343e"/>
+            <stop offset="100%" stop-color="#8b1e26"/>
+          </linearGradient>
+          <!-- Bredare och mjukare båge så att hela "FOTBOLL • BANDY" får plats -->
+          <path id="bottomArc" d="M 52,195 A 102,98 0 0,0 248,195" fill="none"/>
+        </defs>
+        <path d="M150 18 C185 38 228 40 264 36 C272 135 262 248 150 322 C38 248 28 135 36 36 C72 40 115 38 150 18 Z"
+              fill="url(#shieldRed)" stroke="#0d0d0d" stroke-width="14" stroke-linejoin="round"/>
+        <path d="M150 36 C181 53 218 55 248 52 C254 139 245 236 150 302 C55 236 46 139 52 52 C82 55 119 53 150 36 Z"
+              fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+        <!-- TJUST IF -->
+        <text x="150" y="102" text-anchor="middle" fill="#ffffff" stroke="#0d0d0d" stroke-width="3" paint-order="stroke"
+              font-family="Arial Black, Impact, sans-serif" font-size="38" font-weight="900" letter-spacing="1">TJUST IF</text>
+        <!-- Stjärna (något uppflyttad för att ge mer luft åt texten under) -->
+        <polygon points="150,118 163,147 194,144 174,169 194,194 163,190 150,219 137,190 106,194 126,169 106,144 137,147"
+                 fill="none" stroke="#ffffff" stroke-width="11" stroke-linejoin="round"/>
+        <polygon points="150,118 163,147 194,144 174,169 194,194 163,190 150,219 137,190 106,194 126,169 106,144 137,147"
+                 fill="none" stroke="#0d0d0d" stroke-width="3.5" stroke-linejoin="round"/>
+        <!-- FOTBOLL • BANDY -->
+        <text fill="#ffffff" stroke="#0d0d0d" stroke-width="2" paint-order="stroke"
+              font-family="Arial Black, sans-serif" font-size="17" font-weight="900" letter-spacing="0.8">
+          <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">FOTBOLL • BANDY</textPath>
+        </text>
+        <!-- 2007 -->
+        <text x="150" y="295" text-anchor="middle" fill="#ffffff" stroke="#0d0d0d" stroke-width="2" paint-order="stroke"
+              font-family="Arial Black, sans-serif" font-size="15" font-weight="900" letter-spacing="1">2007</text>
+      </svg>
+
+      <!-- Golden Football Boot SVG -->
+      <svg class="float-boot" viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="goldMain" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fff4b8"/>
+            <stop offset="28%" stop-color="#f5c542"/>
+            <stop offset="68%" stop-color="#c98e14"/>
+            <stop offset="100%" stop-color="#7c5206"/>
+          </linearGradient>
+          <linearGradient id="goldSole" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ffe78a"/>
+            <stop offset="100%" stop-color="#6e4704"/>
+          </linearGradient>
+          <linearGradient id="goldHighlight" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="rgba(255,255,255,0)"/>
+            <stop offset="50%" stop-color="rgba(255,255,255,0.72)"/>
+            <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+          </linearGradient>
+        </defs>
+        <g fill="url(#goldSole)" stroke="#523503" stroke-width="2">
+          <rect x="78" y="198" width="16" height="22" rx="4"/>
+          <rect x="122" y="198" width="16" height="22" rx="4"/>
+          <rect x="232" y="196" width="16" height="21" rx="4"/>
+          <rect x="278" y="193" width="16" height="21" rx="4"/>
+          <rect x="322" y="188" width="15" height="20" rx="4"/>
+        </g>
+        <path d="M58 102 C60 68 88 54 114 68 C132 78 148 92 168 84 C192 74 222 108 262 128 C306 150 356 152 370 168 C378 178 368 192 346 196 C272 206 140 206 72 198 C50 194 46 168 58 102 Z"
+              fill="url(#goldMain)" stroke="#5f3d04" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M62 184 C135 194 275 194 358 180 L360 192 C275 207 132 208 66 198 Z"
+              fill="url(#goldSole)" opacity="0.92"/>
+        <g stroke="#fff5c8" stroke-width="4.5" stroke-linecap="round">
+          <line x1="176" y1="90" x2="196" y2="108"/>
+          <line x1="198" y1="102" x2="218" y2="120"/>
+          <line x1="220" y1="114" x2="240" y2="131"/>
+          <line x1="242" y1="126" x2="260" y2="140"/>
+        </g>
+        <path d="M138 118 Q185 148 228 168" fill="none" stroke="rgba(255,248,204,0.65)" stroke-width="7" stroke-linecap="round"/>
+        <path d="M118 134 Q165 162 206 178" fill="none" stroke="rgba(124,82,6,0.45)" stroke-width="6" stroke-linecap="round"/>
+        <path d="M240 132 Q302 152 348 166" fill="none" stroke="url(#goldHighlight)" stroke-width="8" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Top-right controls -->
+  <div class="controls">
+    <button class="ctrl-btn" id="togglePauseBtn" type="button">Pausa</button>
+    <button class="ctrl-btn" id="toggleBgBtn" type="button">Visa bara bakgrund</button>
+  </div>
+
+  <!-- Foreground Content -->
+  <main class="foreground">
+    <header class="header">
+      <span class="kicker">Tjust IF • Stötta föreningen</span>
+      <h1>Guldskon</h1>
+      <p>Stort tack till alla privatpersoner som är med och stöttar Tjust IF!</p>
+    </header>
+
+    <section class="tiers-grid" aria-label="Donatorer per nivå">
+      <!-- GULD -->
+      <article class="tier-card gold">
+        <div class="tier-head">
+          <h2 class="tier-title">Guld</h2>
+          <span class="tier-badge">500 kr</span>
+        </div>
+        <div class="marquee-window">
+          <div class="marquee-track">
+            <ul class="name-list" data-tier="gold"></ul>
+            <ul class="name-list" data-tier="gold" aria-hidden="true"></ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- SILVER -->
+      <article class="tier-card silver">
+        <div class="tier-head">
+          <h2 class="tier-title">Silver</h2>
+          <span class="tier-badge">300 kr</span>
+        </div>
+        <div class="marquee-window">
+          <div class="marquee-track">
+            <ul class="name-list" data-tier="silver"></ul>
+            <ul class="name-list" data-tier="silver" aria-hidden="true"></ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- BRONS -->
+      <article class="tier-card bronze">
+        <div class="tier-head">
+          <h2 class="tier-title">Brons</h2>
+          <span class="tier-badge">100 kr</span>
+        </div>
+        <div class="marquee-window">
+          <div class="marquee-track">
+            <ul class="name-list" data-tier="bronze"></ul>
+            <ul class="name-list" data-tier="bronze" aria-hidden="true"></ul>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <p class="hint">För muspekaren över en ruta för att pausa listan</p>
+  </main>
+
+  <script>
+    // =========================================================================
+    // KLISTRA IN DIN PUBLICERADE GOOGLE SHEETS CSV-LÄNK HÄR NEDAN:
+    // (Arkiv -> Dela -> Publicera på webben -> Kommaavgränsade värden .csv)
+    // =========================================================================
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/DIN_LANK_HAR/pub?output=csv";
+
+    // Fallback-namn som visas om länken inte är ifylld ännu eller om hämtningen misslyckas
+    const FALLBACK_DONORS = {
+      gold: [
+        "Familjen Andersson",
+        "Anna & Erik Lindqvist",
+        "Johan Bergström",
+        "Karin Svensson",
+        "Per-Olof Karlsson",
+        "Maria Nilsson",
+        "Familjen Holm",
+        "Henrik Ekström"
+      ],
+      silver: [
+        "Anders Johansson",
+        "Lisa Pettersson",
+        "Mikael Gustafsson",
+        "Sofia Hansson",
+        "Fredrik Olsson",
+        "Elin Larsson",
+        "Daniel Persson",
+        "Sara Jansson"
+      ],
+      bronze: [
+        "Kalle Svensson",
+        "Emma Eriksson",
+        "Niklas Bengtsson",
+        "Maja Lindberg",
+        "Oskar Magnusson",
+        "Hanna Jakobsson",
+        "Jonas Lundström",
+        "Ida Sjöberg",
+        "Viktor Sandberg"
+      ]
+    };
+
+    function renderDonors(data) {
+      ["gold", "silver", "bronze"].forEach((tier) => {
+        const names = data[tier] && data[tier].length ? data[tier] : [];
+        const lists = document.querySelectorAll(`.name-list[data-tier="${tier}"]`);
+        lists.forEach((ul) => {
+          ul.innerHTML = "";
+          names.forEach((name) => {
+            const li = document.createElement("li");
+            li.textContent = name;
+            ul.appendChild(li);
+          });
+        });
+      });
+    }
+
+    // Enkel CSV-parser som hanterar citattecken och svenska tecken
+    function parseCSV(text) {
+      const rows = [];
+      const lines = text.split(/\r?\n/);
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        const cols = [];
+        let cur = "";
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === "," && !inQuotes) {
+            cols.push(cur.trim());
+            cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+        cols.push(cur.trim());
+        rows.push(cols);
+      }
+      return rows;
+    }
+
+    async function loadDonorsFromSheet() {
+      if (!SHEET_CSV_URL || SHEET_CSV_URL.includes("DIN_LANK_HAR")) {
+        renderDonors(FALLBACK_DONORS);
+        return;
+      }
+
+      try {
+        const response = await fetch(SHEET_CSV_URL, { cache: "no-store" });
+        if (!response.ok) throw new Error("Kunde inte hämta CSV");
+        const csvText = await response.text();
+        const rows = parseCSV(csvText);
+
+        const parsed = { gold: [], silver: [], bronze: [] };
+        const startIdx = rows.length && rows[0][0].toLowerCase().includes("namn") ? 1 : 0;
+
+        for (let i = startIdx; i < rows.length; i++) {
+          const name = (rows[i][0] || "").trim();
+          const tierRaw = (rows[i][1] || "").trim().toLowerCase();
+          if (!name) continue;
+
+          if (tierRaw.includes("guld") || tierRaw.includes("gold") || tierRaw.includes("500")) {
+            parsed.gold.push(name);
+          } else if (tierRaw.includes("silver") || tierRaw.includes("300")) {
+            parsed.silver.push(name);
+          } else if (tierRaw.includes("brons") || tierRaw.includes("bronze") || tierRaw.includes("100")) {
+            parsed.bronze.push(name);
+          }
+        }
+
+        const total = parsed.gold.length + parsed.silver.length + parsed.bronze.length;
+        renderDonors(total > 0 ? parsed : FALLBACK_DONORS);
+      } catch (err) {
+        console.warn("Använder fallback-namn eftersom Google Sheet inte kunde läsas:", err);
+        renderDonors(FALLBACK_DONORS);
+      }
+    }
+
+    loadDonorsFromSheet();
+
+    // Buttons
+    const togglePauseBtn = document.getElementById("togglePauseBtn");
+    const toggleBgBtn = document.getElementById("toggleBgBtn");
+
+    togglePauseBtn.addEventListener("click", () => {
+      const paused = document.body.classList.toggle("paused");
+      togglePauseBtn.textContent = paused ? "Spela" : "Pausa";
+    });
+
+    toggleBgBtn.addEventListener("click", () => {
+      const bgOnly = document.body.classList.toggle("bg-only");
+      toggleBgBtn.textContent = bgOnly ? "Visa namnlista" : "Visa bara bakgrund";
+    });
+
+    // Subtle rising golden particles
+    const canvas = document.getElementById("particles");
+    const ctx = canvas.getContext("2d");
+    let width, height, particles;
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+
+    function initParticles() {
+      particles = Array.from({ length: 46 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.4 + 0.8,
+        speed: Math.random() * 0.45 + 0.15,
+        drift: (Math.random() - 0.5) * 0.25,
+        alpha: Math.random() * 0.55 + 0.15
+      }));
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      for (const p of particles) {
+        p.y -= p.speed;
+        p.x += p.drift;
+        if (p.y < -10) {
+          p.y = height + 10;
+          p.x = Math.random() * width;
+        }
+        if (p.x < -10) p.x = width + 10;
+        if (p.x > width + 10) p.x = -10;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 224, 128, ${p.alpha})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener("resize", () => {
+      resize();
+      initParticles();
+    });
+
+    resize();
+    initParticles();
+    animate();
+  </script>
+</body>
+</html>
